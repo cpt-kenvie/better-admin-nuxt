@@ -5,11 +5,11 @@ import type { Edge, Node } from '@vue-flow/core'
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background, BackgroundVariant } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
-import { computed, useTemplateRef } from 'vue'
+import { computed, nextTick, useTemplateRef } from 'vue'
 import { useColorMode } from '@vueuse/core'
 
 import OrgChartNode from './OrgChartNode.vue'
-import { layoutDeptForest } from './org-chart-layout'
+import { branchPan, layoutDeptForest } from './org-chart-layout'
 
 import '@vue-flow/core/dist/style.css'
 import '@vue-flow/controls/dist/style.css'
@@ -43,7 +43,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const colorMode = useColorMode()
 const wrapperRef = useTemplateRef<HTMLElement>('wrapperRef')
-const { fitView } = useVueFlow()
+const { fitView, getViewport, setViewport } = useVueFlow()
 
 /**
  * 初始居中：vue-flow 内置 fitViewOnInit 在首批节点测量后就执行（bounds 不完整，
@@ -137,6 +137,31 @@ const edges = computed<Edge[]>(() => {
 })
 
 const ariaLabel = computed(() => t('menu.pageTitle.chart'))
+
+/** 展开后仅在下级超出画布时平移，保留当前缩放和其他节点的折叠状态。 */
+async function handleToggle(id: string) {
+  const expanding = props.collapsed.has(id)
+  emit('toggle', id)
+  if (!expanding) return
+
+  await nextTick()
+  const wrapper = wrapperRef.value
+  const parent = nodes.value.find(node => node.id === id)
+  if (!wrapper || !parent) return
+
+  const childIds = new Set(edges.value.filter(edge => edge.source === id).map(edge => edge.target))
+  const children = nodes.value.filter(node => childIds.has(node.id)).map(node => node.position)
+  const viewport = getViewport()
+  const offset = branchPan(parent.position, children, viewport, wrapper.getBoundingClientRect())
+
+  if (offset.x || offset.y) {
+    await setViewport({
+      x: viewport.x + offset.x,
+      y: viewport.y + offset.y,
+      zoom: viewport.zoom
+    })
+  }
+}
 </script>
 
 <script lang="ts">
@@ -165,7 +190,7 @@ export default { name: 'OrgChart' }
       <template #node-dept="nodeProps">
         <OrgChartNode
           :data="nodeProps.data"
-          @toggle="(id: string) => emit('toggle', id)"
+          @toggle="handleToggle"
         />
       </template>
       <Background

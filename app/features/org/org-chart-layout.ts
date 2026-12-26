@@ -27,6 +27,31 @@ export interface ChartPosition {
   y: number
 }
 
+/** 画布边缘预留操作空间，包含节点底部悬浮的展开按钮。 */
+const VIEW_PADDING = 16
+
+/** 分支可完整显示时只移出被遮挡的部分；放不下时以父节点为中心。 */
+export function branchPan(
+  parent: ChartPosition,
+  children: ChartPosition[],
+  viewport: ChartPosition & { zoom: number },
+  size: { width: number, height: number }
+): ChartPosition {
+  const { x, y, zoom } = viewport
+  const left = x + Math.min(parent.x, ...children.map(node => node.x)) * zoom
+  const right = x + (Math.max(parent.x, ...children.map(node => node.x)) + CHART_NODE_WIDTH) * zoom
+  const top = y + parent.y * zoom
+  const bottom = y + (Math.max(parent.y, ...children.map(node => node.y)) + CHART_NODE_HEIGHT) * zoom
+  const available = size.width - 2 * VIEW_PADDING
+
+  return {
+    x: right - left > available
+      ? size.width / 2 - (x + (parent.x + CHART_NODE_WIDTH / 2) * zoom)
+      : Math.max(VIEW_PADDING - left, Math.min(0, size.width - VIEW_PADDING - right)),
+    y: Math.max(VIEW_PADDING - top, Math.min(0, size.height - VIEW_PADDING - bottom))
+  }
+}
+
 /** 计算可见组织森林中每个节点的画布坐标（key 为组织 id） */
 export function layoutDeptForest(
   roots: DeptTreeNode[]

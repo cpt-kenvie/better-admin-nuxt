@@ -72,6 +72,24 @@ const treeQuery = useQuery({
 })
 const tree = computed(() => treeQuery.data.value ?? [])
 
+// 在首次查询前应用图谱携带的组织范围，避免先加载全员再取消请求。
+// URL Query → 列表 store（图谱跳转 / 刷新 / 前进后退恢复组织筛选）
+const urlDeptId = computed<string | null>(() => {
+  const value = route.query.deptId
+
+  return typeof value === 'string' && value !== '' ? value : null
+})
+
+watch(
+  urlDeptId,
+  (value) => {
+    if (store.filters.deptId !== value) {
+      store.setFilters({ deptId: value })
+    }
+  },
+  { immediate: true }
+)
+
 // ---------------- 列表（服务端分页 + 筛选 + 排序） ----------------
 const {
   data,
@@ -109,23 +127,6 @@ function applySearch() {
 }
 
 const searchDirty = computed(() => searchInput.value.trim() !== store.search)
-
-// URL Query → 列表 store（图谱跳转 / 刷新 / 前进后退恢复组织筛选）
-const urlDeptId = computed<string | null>(() => {
-  const value = route.query.deptId
-
-  return typeof value === 'string' && value !== '' ? value : null
-})
-
-watch(
-  urlDeptId,
-  (value) => {
-    if (store.filters.deptId !== value) {
-      store.setFilters({ deptId: value })
-    }
-  },
-  { immediate: true }
-)
 
 // store → URL（页内树点击 / 清除时同步地址栏，保证分享与刷新一致；
 // replace 避免每次点击都塞历史记录）

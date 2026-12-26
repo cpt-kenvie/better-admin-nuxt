@@ -11,8 +11,8 @@ import { CHART_NODE_HEIGHT, CHART_NODE_WIDTH } from './org-chart-layout'
  *
  * - 使用 UCard / UAvatar / UBadge / UTooltip / UButton 复合组件；
  * - 尺寸固定（CHART_NODE_WIDTH/HEIGHT），是手写树布局正确性的前提；
- * - 折叠 / 展开为节点底部悬浮圆钮，外层 @click.stop 拦截冒泡
- *   防止误触 vue-flow 的节点点击跳转；
+ * - 卡片为底部按钮的定位容器，允许按钮跨出边框，悬停时不移动点击区域；
+ * - 展开按钮独立接收指针与键盘事件，避免触发画布平移或节点跳转；
  * - 节点点击（跳转通讯录）由 VueFlow 的 @node-click 统一处理；
  * - Handle 隐藏（只读图谱无连线交互，仅作连线锚点）；
  * - 停用组织整卡去饱和 + 降透明（沿用组织树置灰语义）。
@@ -56,7 +56,7 @@ export default { name: 'OrgChartNode' }
 <template>
   <UCard
     :class="[
-      'group/node hover:-translate-y-1 gap-2 transition-all duration-200',
+      'relative cursor-pointer overflow-visible gap-2 transition-shadow duration-200 hover:shadow-md',
       { 'opacity-50 saturate-0': isDisabled }
     ]"
     :style="{
@@ -149,9 +149,10 @@ export default { name: 'OrgChartNode' }
       <span class="truncate">{{ footerLine }}</span>
     </div>
 
-    <!-- 折叠 / 展开：底部悬浮圆钮，@click.stop 防止误触节点跳转 -->
+    <!-- nopan 和 nodrag 将悬浮按钮从 Vue Flow 的画布手势中排除。 -->
     <UButton
       v-if="data.expandable"
+      :aria-expanded="!data.isCollapsed"
       :aria-label="
         t(
           data.isCollapsed
@@ -159,10 +160,13 @@ export default { name: 'OrgChartNode' }
             : 'features.chart.node.collapse'
         )
       "
-      class="border-default bg-default absolute -bottom-3.5 left-1/2 z-10 h-6 min-w-6 -translate-x-1/2 gap-0.5 rounded-full px-1.5 shadow-sm"
+      class="nopan nodrag border-default bg-default absolute bottom-0 left-1/2 z-10 h-7 min-w-7 -translate-x-1/2 translate-y-1/2 cursor-pointer gap-0.5 rounded-full px-2 shadow-sm"
       color="neutral"
       size="sm"
       variant="ghost"
+      type="button"
+      @keydown.enter.stop
+      @keydown.space.stop
       @click.stop="emit('toggle', dept.id)"
     >
       <UIcon

@@ -35,19 +35,15 @@ const sectors = computed(() => props.slices.filter(slice => slice.count > 0))
 const INNER_RATIO = 0.7
 
 /**
- * 内置图例是绝对定位在图表底部的覆盖层，vccs 会按它的实测高度把圆心 cy 上移到
- * (图表高 - 图例高) / 2，但半径和组件 default slot 的覆盖层都不跟着动：前者会让扇区
- * 压在图例上，后者会让圆心读数偏离真圆心。所以这条带高要实测后再分别喂给两处补偿。
- * 首帧拿不到实测值，先按最坏换行兜底（行高 18px（0.75rem / 1.5）× 5 行 + 组件下内缩
- * 12px ≈ 102，取 96）：宁可环小一点，也不要第一帧就压住图例。
+ * nuxt-charts 3.3 已按扣除图例后的绘图区定位圆环和默认插槽。
+ * 图例高度仅参与环宽计算，读数跟随插槽原点，避免图例换行时重复上移。
+ * 首帧图例尚未挂载时先预留 96px。
  */
 const LEGEND_RESERVE = 96
 const legendHeight = ref(0)
 
 /** 半径让出的图例带高（未实测前用估值兜底） */
 const legendBand = computed(() => legendHeight.value || LEGEND_RESERVE)
-/** 圆心读数回到 vccs 实际使用的圆心：只按实测高度补偿，估值会把首帧推歪 */
-const centerOffsetY = computed(() => -Math.round(legendHeight.value / 2))
 
 /** 外径自适应容器（留 8px 边距），厚度按内径比换算为像素 */
 const radius = computed(() =>
@@ -55,12 +51,7 @@ const radius = computed(() =>
 )
 const arcWidth = computed(() => Math.round(radius.value * (1 - INNER_RATIO)))
 
-/**
- * 图例节点由 vccs 经 Teleport 异步挂到 portal 上，首帧查询常常落空，且落空后没有
- * 任何依赖变化会再触发重查（实测补偿量恒为 0、圆心读数压在环下方）——所以用
- * MutationObserver 盯容器子树补挂，再用 ResizeObserver 跟图例自身的换行高度。
- * 半径变化不改变图例宽度，两个观察器都不会互相激发成死循环。
- */
+// 图例由 Teleport 异步插入，分别监听节点挂载和换行后的高度变化。
 let boxEl: Element | null = null
 let boxMo: MutationObserver | null = null
 let legendEl: Element | null = null
@@ -141,10 +132,7 @@ const total = computed(() =>
         tooltip-variant="frosted-glass"
         value-key="count"
       >
-        <div
-          class="flex flex-col items-center"
-          :style="`transform: translateY(${centerOffsetY}px)`"
-        >
+        <div class="flex flex-col items-center">
           <span class="text-highlighted text-2xl font-semibold tabular-nums">
             {{ total }}
           </span>
