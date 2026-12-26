@@ -64,17 +64,17 @@ export default { name: 'OrgChartNode' }
       height: `${CHART_NODE_HEIGHT}px`
     }"
   >
-    <!-- 只读图谱：Handle 仅作父子连线锚点，隐藏且不可连 -->
+    <!-- Vue Flow 从锚点外沿连线。仅水平居中，让上下锚点外沿紧贴卡片边框。 -->
     <Handle
       :is-connectable="false"
       :position="Position.Top"
-      style="visibility: hidden"
+      style="visibility: hidden; transform: translateX(-50%)"
       type="target"
     />
     <Handle
       :is-connectable="false"
       :position="Position.Bottom"
-      style="visibility: hidden"
+      style="visibility: hidden; transform: translateX(-50%)"
       type="source"
     />
 

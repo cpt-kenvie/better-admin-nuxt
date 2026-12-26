@@ -5,7 +5,7 @@ import type { Edge, Node } from '@vue-flow/core'
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background, BackgroundVariant } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
-import { computed, nextTick, useTemplateRef } from 'vue'
+import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { useColorMode } from '@vueuse/core'
 
 import OrgChartNode from './OrgChartNode.vue'
@@ -43,7 +43,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const colorMode = useColorMode()
 const wrapperRef = useTemplateRef<HTMLElement>('wrapperRef')
-const { fitView, getViewport, setViewport } = useVueFlow()
+const { fitView, getViewport, setViewport, setNodes, setEdges } = useVueFlow()
 
 /**
  * 初始居中：vue-flow 内置 fitViewOnInit 在首批节点测量后就执行（bounds 不完整，
@@ -136,6 +136,17 @@ const edges = computed<Edge[]>(() => {
   return list
 })
 
+// Vue Flow 在写入连线时立即查找两端节点。分开绑定两个属性会让新增连线
+// 先于子节点写入而被丢弃，统一在同一轮更新中先登记节点，再设置连线。
+watch(
+  [nodes, edges],
+  ([visibleNodes, visibleEdges]) => {
+    setNodes(visibleNodes)
+    setEdges(visibleEdges)
+  },
+  { immediate: true }
+)
+
 const ariaLabel = computed(() => t('menu.pageTitle.chart'))
 
 /** 展开后仅在下级超出画布时平移，保留当前缩放和其他节点的折叠状态。 */
@@ -176,11 +187,9 @@ export default { name: 'OrgChart' }
     class="h-full w-full"
   >
     <VueFlow
-      :edges="edges"
       :edges-focusable="false"
       :max-zoom="1.5"
       :min-zoom="0.15"
-      :nodes="nodes"
       :nodes-connectable="false"
       :nodes-draggable="false"
       :zoom-on-double-click="false"
