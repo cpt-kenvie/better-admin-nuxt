@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* 自托管 Noto Sans SC 2.004，按字符范围加载两个可变字重分片。 */
+@import "./fonts.css";
+/* 认证页（登录 / 后续注册、忘记密码）专属背景与动效 */
+@import "./sign-in.css";
+/* 多标签页栏：进场动效与横向滚动容器 */
+@import "./tags-bar.css";
+/* Dashboard 概览页：区块入场 stagger / 卡片 hover / 欢迎横幅光晕 */
+@import "./dashboard.css";
+/* 偏好设置（design-theme-store 驱动）：主题切换揭示动画 / 路由过渡预设 / 色彩模式滤镜 */
+@import "./theme-transition.css";
+@import "./route-transitions.css";
+@import "./color-vision.css";
+
+/* 统一普通文本与后台标识、数字等内容的字体，由系统补齐罕用字符。 */
+@theme {
+  --font-sans:
+    "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: var(--font-sans);
+}
+
+/* Nuxt UI 的颜色由 app.config.ts 的 ui.colors 与偏好设置共同控制。 */
