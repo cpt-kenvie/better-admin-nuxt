@@ -6,10 +6,10 @@
 
 ## 启动
 
-需要 Node.js 22.18+、pnpm 12.3.4 和一个单独的空 PostgreSQL 数据库。推荐 Node 24 LTS 或更高版本。登录 GitHub 的账号需要有本私有仓库的读取权限。
+需要 Node.js 22.18+、pnpm 12.3.4 和一个单独的空 PostgreSQL 数据库。推荐 Node 24 LTS 或更高版本。仓库已公开，可直接通过 HTTPS 克隆，无需登录 GitHub。
 
 ```powershell
-gh repo clone cpt-kenvie/better-admin-nuxt
+git clone https://github.com/cpt-kenvie/better-admin-nuxt.git
 Set-Location better-admin-nuxt
 pnpm install --frozen-lockfile
 Copy-Item -LiteralPath .env.example -Destination .env
@@ -66,7 +66,7 @@ node --env-file-if-exists=.env .output/server/index.mjs
 - 中英文词条维护在 [i18n/locales](i18n/locales/) 下，不依赖跨目录同步。`NUXT_PUBLIC_APP_NAME`、`NUXT_PUBLIC_APP_DESC`、`NUXT_PUBLIC_DOCS_URL`、`NUXT_PUBLIC_BLOG_URL` 可按产品配置。公开变量不能放密钥。
 - [主样式](app/assets/css/main.css) 同时加载 Tailwind 与 Nuxt UI。[应用根组件](app/app.vue) 保留 UApp 与色彩模式滤镜。[用户表单](app/features/users/UserFormDialog.vue) 展示 USelect、USelectMenu 和 UInputDate 配合 UPopover、UCalendar 的实际用法。
 - 生产部署使用支持 Node 与 PostgreSQL TCP 连接的主机。数据库迁移独立执行。使用 HTTPS，生产登录 Cookie 要求安全连接。站点分析仅在 Vercel 构建中启用。
-- 使用 `gh repo clone` 之后，默认 origin 指向基础仓库。派生业务项目首次推送前请确认目标仓库，避免将业务数据和改动提交到基础仓库。
+- 使用 `git clone` 之后，默认 origin 指向公开的基础仓库。派生业务项目首次推送前请确认目标仓库，避免将业务数据和改动提交到基础仓库。
 
 ## 许可
 
