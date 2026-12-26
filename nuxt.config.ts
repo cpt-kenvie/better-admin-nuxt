@@ -205,11 +205,22 @@ export default defineNuxtConfig({
   // 覆盖 DB 动态菜单图标名），静态用法的图标经 scan 进客户端 bundle；
   // 禁止回退 Iconify CDN——SPA 模式运行时零外部网络依赖。
   icon: {
+    // SPA 模式默认指向外部 Iconify。显式走 Nitro，数据库菜单图标也能在内网加载。
+    provider: 'server',
     serverBundle: {
       collections: ['lucide', 'logos']
     },
     clientBundle: {
-      scan: true
+      scan: { globInclude: ['app/**/*.{vue,ts}'] },
+      // 动态菜单只保存裸名称。预先打包基础导航需要的图标，避免初次切换时短暂空白。
+      icons: [
+        'layout-dashboard', 'building-2', 'network', 'briefcase', 'book-user',
+        'megaphone', 'git-fork', 'settings-2', 'users', 'shield-check', 'key-round',
+        'menu', 'book-text', 'scroll-text', 'shield-alert', 'shield-x', 'file-question',
+        'server-crash', 'flask-conical', 'square-code', 'hash', 'arrow-up-1-0', 'tally-5',
+        'sparkles', 'orbit', 'grid-2x2', 'atom', 'calendar-days', 'sun-moon',
+        'loader-circle', 'workflow', 'id-card', 'bell-ring'
+      ].map(name => `lucide:${name}`)
     },
     fallbackToApi: false
   }

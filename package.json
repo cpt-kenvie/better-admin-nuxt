@@ -47,6 +47,7 @@
     "@bprogress/vue": "^1.1.5",
     "@iconify-json/logos": "^1.2.20",
     "@iconify-json/lucide": "^1.2.155",
+    "@iconify/vue": "5.0.5",
     "@internationalized/date": "^3.12.4",
     "@number-flow/vue": "0.5.2",
     "@nuxt/ui": "^4.12.2",
