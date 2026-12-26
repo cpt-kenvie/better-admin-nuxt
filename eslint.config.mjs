@@ -3,8 +3,12 @@ import withNuxt from './.nuxt/eslint.config.mjs'
 
 export default withNuxt(
   {
-    // 契约类型生成物（openapi-typescript 产物，CI 校验漂移）：不进 ESLint
-    ignores: ['app/lib/api-types.generated.ts']
+    ignores: [
+      // 契约类型由 openapi-typescript 生成，CI 单独校验漂移。
+      'app/lib/api-types.generated.ts',
+      // Skill 中的前端样例有独立的 Nuxt 依赖和 ESLint 配置，在样例副本中检查。
+      'skills/better-admin-ui/assets/nuxt-ui/**'
+    ]
   },
   {
     rules: {

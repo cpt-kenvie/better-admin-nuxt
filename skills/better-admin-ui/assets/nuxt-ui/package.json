@@ -1,0 +1,70 @@
+{
+  "name": "better-admin-nuxt-ui",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "private": true,
+  "version": "1.3.0",
+  "type": "module",
+  "description": "Better Admin 的 Nuxt UI 前端起点，离线客户数据仅用于预览。",
+  "author": {
+    "name": "baiwumm",
+    "url": "https://github.com/baiwumm"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/cpt-kenvie/better-admin-nuxt",
+  "keywords": [
+    "admin",
+    "nuxt",
+    "nitro",
+    "drizzle",
+    "postgresql",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cpt-kenvie/better-admin-nuxt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cpt-kenvie/better-admin-nuxt/issues"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate",
+    "typecheck": "nuxt typecheck",
+    "lint": "eslint .",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@bprogress/vue": "^1.1.5",
+    "@iconify-json/logos": "^1.2.20",
+    "@iconify-json/lucide": "^1.2.155",
+    "@internationalized/date": "^3.12.4",
+    "@number-flow/vue": "0.5.2",
+    "@nuxt/ui": "^4.12.2",
+    "@nuxtjs/i18n": "^10.6.0",
+    "@pinia/nuxt": "^1.0.3",
+    "@tanstack/vue-query": "^5.107.1",
+    "@tanstack/vue-table": "^8.21.3",
+    "@vueuse/core": "^14.4.0",
+    "@vueuse/integrations": "14.4.0",
+    "@vueuse/nuxt": "^14.4.0",
+    "nuxt": "^4.6.4",
+    "nuxt-charts": "3.3.0",
+    "pinia": "^4.1.0",
+    "reka-ui": "2.11.0",
+    "sortablejs": "1.15.7",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "@types/node": "^22.20.2",
+    "@types/sortablejs": "^1.15.9",
+    "eslint": "^10.10.0",
+    "prettier": "3.10.1",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.3.14"
+  },
+  "packageManager": "pnpm@12.3.4"
+}

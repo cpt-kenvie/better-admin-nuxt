@@ -1,0 +1,6 @@
+interface:
+  display_name: "Better Admin · Nuxt UI"
+  short_description: "搭建管理后台，可选 Nuxt 全栈基础版或沿用现有架构实现界面"
+  default_prompt: "使用 $better-admin-ui 创建一个客户管理系统，先确认全栈基础版或仅做界面。"
+policy:
+  allow_implicit_invocation: true

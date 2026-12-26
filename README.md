@@ -4,6 +4,16 @@
 
 保留控制台、登录、账号、用户与角色、权限与菜单、字典和日志、组织管理、岗位、通讯录、架构图谱、公告和通知、双语、多标签、命令搜索、偏好设置、异常页与 10 个演示场页面。默认字体为本地 Noto Sans SC 2.004，字重 100–900。
 
+## 安装 Better Admin UI Skill
+
+将下面整段发给 Codex 或其他支持 Agent Skills 的助手。安装 [better-admin-ui](skills/better-admin-ui/) 无需先启动全栈项目。
+
+```text
+请从 https://github.com/cpt-kenvie/better-admin-nuxt/tree/main/skills/better-admin-ui 安装用户级 Skill better-admin-ui。如果你是 Codex，请使用 $skill-installer。保留完整目录和资源，已有同名 Skill 时不要覆盖。只安装 Skill，不运行 Nuxt 或初始化数据库。完成后验证并告诉我安装路径和版本。
+```
+
+安装后可在下一轮对话中说「使用 $better-admin-ui 创建一个 CRM 后台」。新项目会先让你选择拉取 Nuxt 全栈基础版，或在现有技术栈中按这套样式实现界面。
+
 ## 启动
 
 需要 Node.js 22.18+、pnpm 12.3.4 和一个单独的空 PostgreSQL 数据库。推荐 Node 24 LTS 或更高版本。仓库已公开，可直接通过 HTTPS 克隆，无需登录 GitHub。
