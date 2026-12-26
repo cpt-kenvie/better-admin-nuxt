@@ -55,6 +55,16 @@ describe('primary-colors（主题色板派生与 DOM 应用）', () => {
     expect(isPrimaryColor(null)).toBe(false)
   })
 
+  it('默认蓝色，用户仍能显式选择绿色，重置时清除覆盖', () => {
+    expect(DEFAULT_PRIMARY_COLOR).toBe('blue')
+    applyPrimaryColorToDOM('green', false, false)
+    expect(root().style.getPropertyValue('--ui-color-primary-500')).toBe(
+      getColorShade('green', 500)
+    )
+    applyPrimaryColorToDOM(DEFAULT_PRIMARY_COLOR, false, false)
+    expect(root().style.getPropertyValue('--ui-color-primary-500')).toBe('')
+  })
+
   it('每个候选色的 11 个 shade 均有色值', () => {
     for (const color of PRIMARY_COLORS) {
       for (const shade of PRIMARY_SHADES) {

@@ -18,8 +18,9 @@
       content: "";
       width: 32px;
       height: 32px;
-      border: 3px solid #10b98133;
-      border-top-color: #10b981;
+      /* 首屏早于应用样式加载，取 Tailwind blue-500 的同一色值。 */
+      border: 3px solid oklch(62.3% 0.214 259.815 / 20%);
+      border-top-color: oklch(62.3% 0.214 259.815);
       border-radius: 9999px;
       animation: ba-boot-spin 0.8s linear infinite;
     }

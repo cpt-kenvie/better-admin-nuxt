@@ -61,11 +61,10 @@ export const PRIMARY_COLORS: readonly string[] = Object.keys(colors).filter(
 )
 
 /**
- * 默认主题色：与 vite.config.ts 的 `ui()` 未配置 colors 时的 Nuxt UI 默认值
- * 一致（`green`）；若后续经 `ui({ ui: { colors: { primary } } })` 定制品牌色，
- * 此常量须同步（默认档 = 不写 DOM，实际取值来自插件生成的 CSS）。
+ * 首次访问、无效偏好和重置共用蓝色。默认档清除行内覆盖，
+ * 由 app.config.ts 的 ui.colors.primary 提供同一套颜色。
  */
-export const DEFAULT_PRIMARY_COLOR = 'green'
+export const DEFAULT_PRIMARY_COLOR = 'blue'
 
 /** 是否为合法的候选主题色名（兜底校验，失效值回退默认色）。 */
 export function isPrimaryColor(value: unknown): value is string {
