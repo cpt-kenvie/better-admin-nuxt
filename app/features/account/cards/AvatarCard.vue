@@ -2,6 +2,7 @@
 import type { AccountProfile } from '@/lib/api-types'
 
 import { ref } from 'vue'
+import { localImageSrc } from '@/lib/local-image'
 import { useMutation } from '@tanstack/vue-query'
 
 import { deleteAccountAvatar, getAccountErrorMessage } from '../account-api'
@@ -59,7 +60,7 @@ function onFileChange(event: Event) {
       <UAvatar
         :key="profile.avatar ?? 'fallback'"
         :alt="profile.displayName"
-        :src="profile.avatar ?? undefined"
+        :src="localImageSrc(profile.avatar)"
         :text="profile.displayName.slice(0, 1)"
         class="shrink-0"
         size="3xl"

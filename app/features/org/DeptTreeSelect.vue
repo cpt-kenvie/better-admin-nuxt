@@ -2,6 +2,7 @@
 import type { DeptTreeNode } from '@/lib/api-types'
 
 import { computed } from 'vue'
+import { localImageSrc } from '@/lib/local-image'
 
 /**
  * 组织树下拉选择器（USelectMenu + 扁平树选项，层级用全角空格缩进 + 「└ 」
@@ -80,7 +81,7 @@ const options = computed<DeptOption[]>(() => {
               avatar: {
                 alt: node.leaderName,
                 text: node.leaderName.slice(0, 1),
-                ...(node.leaderAvatar ? { src: node.leaderAvatar } : {}),
+                src: localImageSrc(node.leaderAvatar),
                 loading: 'lazy' as const
               }
             }

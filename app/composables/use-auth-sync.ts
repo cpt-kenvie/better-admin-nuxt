@@ -23,7 +23,8 @@ export function useAuthSync() {
 
   const query = useQuery({
     queryKey: AUTH_ME_QUERY_KEY,
-    queryFn: () => fetchApi<AuthUser>('/auth/me'),
+    // 已有会话快照时只在后台同步，避免首页已可用时进度条仍在等待。
+    queryFn: () => fetchApi<AuthUser>('/auth/me', { showProgress: !auth.user }),
     enabled: auth.isAuthenticated,
     staleTime: 30_000,
     retry: false

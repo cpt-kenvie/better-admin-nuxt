@@ -2,6 +2,7 @@
 import type { DirectoryEntry, Post } from '@/lib/api-types'
 
 import { computed, ref, watch } from 'vue'
+import { localImageSrc } from '@/lib/local-image'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 
 import { fetchPostMembers } from './post-api'
@@ -122,7 +123,7 @@ export default { name: 'PostMembersDrawer' }
         >
           <UAvatar
             :alt="entry.displayName"
-            :src="entry.avatar ?? undefined"
+            :src="localImageSrc(entry.avatar)"
             :text="entry.displayName.slice(0, 1)"
             class="shrink-0"
             size="sm"

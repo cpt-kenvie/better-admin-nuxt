@@ -25,6 +25,7 @@ import { dictItemsQueryKey, fetchDictItems } from '@/features/dicts/dict-api'
 
 import Spinner from '@/components/ui/spinner/index.vue'
 import { useMenuPermissions } from '@/composables/use-permissions'
+import { localImageSrc } from '@/lib/local-image'
 import { formatDateTime } from '@/lib/format-date'
 
 /**
@@ -348,7 +349,7 @@ export default { name: 'NoticeDetailDrawer' }
             >
               <UAvatar
                 :alt="entry.displayName"
-                :src="entry.avatar ?? undefined"
+                :src="localImageSrc(entry.avatar)"
                 :text="entry.displayName.slice(0, 1)"
                 class="shrink-0"
                 size="sm"

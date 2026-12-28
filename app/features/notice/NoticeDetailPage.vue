@@ -10,6 +10,7 @@ import { sanitizeNoticeHtml } from '@/features/notice/sanitize'
 import { fetchNoticeDetail } from '@/features/notice/notice-api'
 import ErrorContent from '@/components/common/ErrorContent.vue'
 import { useMenus } from '@/composables/use-menus'
+import { localImageSrc } from '@/lib/local-image'
 import { collectMenuPaths } from '@/lib/menu-utils'
 import { formatDateTime } from '@/lib/format-date'
 
@@ -170,7 +171,7 @@ export default { name: 'NoticeDetailPage' }
           <UAvatar
             v-if="notice.publisherAvatar"
             :alt="notice.publisherName ?? '—'"
-            :src="notice.publisherAvatar"
+            :src="localImageSrc(notice.publisherAvatar)"
             :text="(notice.publisherName ?? '—').slice(0, 1)"
             class="shrink-0"
             size="sm"

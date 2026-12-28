@@ -56,8 +56,6 @@ export default defineNuxtConfig({
     // 全局 ThemeAnimationType 类型声明；未注册时页面需手写
     // `import ... from 'theme-switch-animation/vue'`（Vue 端即此写法）。
     'theme-switch-animation/nuxt',
-    // 仅在 Vercel 部署时加载站点分析。本机和独立 Node 服务没有该平台的脚本路由。
-    ...(process.env.VERCEL === '1' ? ['@vercel/analytics/nuxt'] : []),
     // Dashboard 图表（契约 v1.12.0）：AreaChart / DonutChart 组件自动导入，
     // 内置 theme.css 以 --ui-* / .dark 对接 Nuxt UI Design Tokens（用户拍板引入，
     // 评审记录见 docs/progress.md 2026-09-19 条目；锁精确版本 3.0.0）。
@@ -123,6 +121,27 @@ export default defineNuxtConfig({
       apiBaseUrl: '/api',
       docsUrl: 'https://www.better-admin.cc',
       blogUrl: 'https://www.baiwumm.com'
+    }
+  },
+
+  // 仅允许本站资源。保留 Nuxt 启动脚本、运行时样式、内嵌图标和本地文件预览。
+  routeRules: {
+    '/**': {
+      headers: {
+        'Content-Security-Policy': [
+          'default-src \'self\'',
+          'script-src \'self\' \'unsafe-inline\'',
+          'style-src \'self\' \'unsafe-inline\'',
+          'img-src \'self\' data: blob:',
+          'font-src \'self\' data:',
+          'media-src \'self\' blob:',
+          'worker-src \'self\' blob:',
+          'connect-src \'self\'',
+          'object-src \'none\'',
+          'base-uri \'self\''
+        ].join('; '),
+        'X-DNS-Prefetch-Control': 'off'
+      }
     }
   },
 
@@ -208,6 +227,7 @@ export default defineNuxtConfig({
     // SPA 模式默认指向外部 Iconify。显式走 Nitro，数据库菜单图标也能在内网加载。
     provider: 'server',
     serverBundle: {
+      remote: false,
       collections: ['lucide', 'logos']
     },
     clientBundle: {

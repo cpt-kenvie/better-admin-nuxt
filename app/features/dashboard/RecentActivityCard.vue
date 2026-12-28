@@ -3,6 +3,7 @@ import type { StatsLogItem } from '@/lib/api-types'
 
 import { computed } from 'vue'
 
+import { localImageSrc } from '@/lib/local-image'
 import { formatRelativeTime } from '@/lib/format-date'
 
 /**
@@ -99,7 +100,7 @@ const displayNames = computed<Record<string, string>>(() =>
           <UAvatar
             :key="item.avatar ?? 'fallback'"
             :alt="displayNames[item.id]"
-            :src="item.avatar ?? undefined"
+            :src="localImageSrc(item.avatar)"
             :text="displayNames[item.id]!.slice(0, 1)"
             class="shrink-0"
             size="sm"

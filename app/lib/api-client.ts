@@ -154,6 +154,8 @@ async function refreshAccessToken(): Promise<string> {
 
     const res = await fetch(`${ENV.apiBaseUrl}/auth/refresh`, {
       method: 'POST',
+      // 多个请求共享一次刷新，使用独立超时，避免单个页面取消时中断其他请求。
+      signal: createRequestSignal(),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken })
     })
@@ -203,6 +205,10 @@ async function refreshAccessToken(): Promise<string> {
 }
 
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
+  /** 单次请求的超时毫秒数，省略时沿用全局业务超时。 */
+  timeoutMs?: number
+  /** 后台同步和定时轮询可关闭全局进度反馈，鉴权逻辑保持不变。 */
+  showProgress?: boolean
   /** 请求体（对象会被 JSON 序列化；FormData 等原样透传） */
   body?: unknown
   /** 是否需要鉴权（默认 true；登录/刷新等接口设 false 避免死循环） */
@@ -229,12 +235,15 @@ export async function fetchApiRaw(
   path: string,
   options: RequestOptions = {}
 ): Promise<{ data: unknown, pagination?: unknown }> {
-  const { body, auth = true, allowRetry = true, headers, signal, ...rest } = options
+  const {
+    body, auth = true, allowRetry = true, headers, signal, timeoutMs,
+    showProgress = auth, ...rest
+  } = options
 
   // 进度条：仅业务请求触发（auth: false 为登录/刷新等内部请求，跳过）。
   // try/finally 保证所有退出路径（含网络异常、解析异常）都配对释放计数；
   // 401 重试分支不提前释放本层计数，避免重试间隙进度条归零闪烁。
-  if (auth) progressStart()
+  if (showProgress) progressStart()
 
   try {
     const requestHeaders: Record<string, string> = {
@@ -258,7 +267,7 @@ export async function fetchApiRaw(
 
     const response = await fetch(`${ENV.apiBaseUrl}${path}`, {
       ...rest,
-      signal: createRequestSignal(signal),
+      signal: createRequestSignal(signal, timeoutMs),
       headers: requestHeaders,
       body: finalBody as BodyInit | undefined
     })
@@ -332,7 +341,7 @@ export async function fetchApiRaw(
     // 非信封结构（兜底）
     return { data: json }
   } finally {
-    if (auth) progressStop()
+    if (showProgress) progressStop()
   }
 }
 

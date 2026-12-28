@@ -75,7 +75,8 @@ node --env-file-if-exists=.env .output/server/index.mjs
 - [OpenAPI](openapi/openapi.yaml) 与 [服务端路由](server/api/) 在同一仓库。变更接口后用 `pnpm gen:api-types` 生成类型，`pnpm check:api-types` 重新生成并检测差异。
 - 中英文词条维护在 [i18n/locales](i18n/locales/) 下，不依赖跨目录同步。`NUXT_PUBLIC_APP_NAME`、`NUXT_PUBLIC_APP_DESC`、`NUXT_PUBLIC_DOCS_URL`、`NUXT_PUBLIC_BLOG_URL` 可按产品配置。公开变量不能放密钥。
 - [主样式](app/assets/css/main.css) 同时加载 Tailwind 与 Nuxt UI。[应用根组件](app/app.vue) 保留 UApp 与色彩模式滤镜。[用户表单](app/features/users/UserFormDialog.vue) 展示 USelect、USelectMenu 和 UInputDate 配合 UPopover、UCalendar 的实际用法。
-- 生产部署使用支持 Node 与 PostgreSQL TCP 连接的主机。数据库迁移独立执行。使用 HTTPS，生产登录 Cookie 要求安全连接。站点分析仅在 Vercel 构建中启用。
+- 生产部署使用支持 Node 与 PostgreSQL TCP 连接的主机。数据库迁移独立执行。使用 HTTPS，生产登录 Cookie 要求安全连接。
+- 页面仅自动加载同源或内嵌资源。字体、图片、脚本和样式随应用发布，动态图标由本站 Nitro 读取本地集合。API 请使用同源路径。外链头像显示姓名首字，外链公告图片显示替代文字。头像上传仍由服务端按配置写入 Supabase Storage。文档等链接仅在用户点击后打开。
 - 使用 `git clone` 之后，默认 origin 指向公开的基础仓库。派生业务项目首次推送前请确认目标仓库，避免将业务数据和改动提交到基础仓库。
 
 ## 许可

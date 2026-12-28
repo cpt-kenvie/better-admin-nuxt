@@ -60,7 +60,9 @@ onMounted(() => {
 // 整页仅此一个查询：v1.12.0 起接口无取数参数，趋势区间在视图层本地切换
 const { data, error, isError, isPending, refetch } = useQuery({
   queryKey: STATS_OVERVIEW_QUERY_KEY,
-  queryFn: fetchStatsOverview,
+  // 离开首页时取消未完成的查询，失败后由现有重试按钮重新发起。
+  queryFn: ({ signal }) => fetchStatsOverview(signal),
+  retry: false,
   staleTime: 60_000,
   enabled: mounted
 })
@@ -219,7 +221,7 @@ const ready = computed(
           onClick: () => void refetch()
         }
       ]"
-      :description="error?.message"
+      :description="error?.name === 'TimeoutError' ? t('features.dashboard.error.timeout') : error?.message"
       icon="i-lucide-inbox"
       :title="t('features.dashboard.error.title')"
       variant="naked"

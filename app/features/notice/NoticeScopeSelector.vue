@@ -2,6 +2,7 @@
 import type { DeptTreeNode, NoticeScopeType, User } from '@/lib/api-types'
 
 import { computed, ref } from 'vue'
+import { localImageSrc } from '@/lib/local-image'
 
 /**
  * 公告发布范围选择器（契约 v1.7.0 三粒度并集，对应 React 端
@@ -91,7 +92,7 @@ const userOptions = computed(() =>
       avatar: {
         alt: name,
         text: name.slice(0, 1),
-        ...(user.avatar ? { src: user.avatar } : {}),
+        src: localImageSrc(user.avatar),
         // as const 防字面量拓宽为 string（AvatarProps.color 为字面量联合）
         color: 'primary' as const
       }

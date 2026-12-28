@@ -13,7 +13,10 @@ import { fetchApi } from '@/lib/api-client'
 /** 概览统计查询 key（无取数参数，整页仅此一个 key） */
 export const STATS_OVERVIEW_QUERY_KEY = ['stats', 'overview'] as const
 
+/** 留出统计查询和传输时间，超时后在控制台交给用户重试。 */
+const OVERVIEW_TIMEOUT_MS = 12_000
+
 /** GET /stats/overview — 概览统计 */
-export function fetchStatsOverview() {
-  return fetchApi<StatsOverview>('/stats/overview')
+export function fetchStatsOverview(signal: AbortSignal) {
+  return fetchApi<StatsOverview>('/stats/overview', { signal, timeoutMs: OVERVIEW_TIMEOUT_MS })
 }

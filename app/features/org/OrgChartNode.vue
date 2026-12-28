@@ -4,6 +4,7 @@ import { Handle, Position } from '@vue-flow/core'
 import { computed } from 'vue'
 
 import { CHART_NODE_HEIGHT, CHART_NODE_WIDTH } from './org-chart-layout'
+import { localImageSrc } from '@/lib/local-image'
 
 /**
  * 组织架构图谱自定义节点（只读卡片，企业级视觉，对应 React 端
@@ -107,7 +108,7 @@ export default { name: 'OrgChartNode' }
         <div class="flex min-w-0 cursor-default items-center gap-2.5">
           <UAvatar
             :alt="dept.leaderName"
-            :src="dept.leaderAvatar ?? undefined"
+            :src="localImageSrc(dept.leaderAvatar)"
             :text="dept.leaderName.charAt(0)"
             aria-hidden
             class="shrink-0"

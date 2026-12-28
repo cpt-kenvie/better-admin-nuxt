@@ -26,6 +26,7 @@ import Spinner from '@/components/ui/spinner/index.vue'
 import { MENUS_QUERY_KEY } from '@/composables/use-menus'
 import { useMenuPermissions } from '@/composables/use-permissions'
 import { useListQuery } from '@/composables/use-list-query'
+import { localImageSrc } from '@/lib/local-image'
 import { createListStore } from '@/lib/list-store'
 import { formatDateTime } from '@/lib/format-date'
 import { SUPER_ADMIN_ROLE_CODE } from '@/lib/constants'
@@ -242,7 +243,7 @@ const columns = computed<AppColumnDef<Role>[]>(() => [
           h(UAvatar, {
             key: reader.id,
             alt: reader.name,
-            src: reader.avatar ?? undefined,
+            src: localImageSrc(reader.avatar),
             text: reader.name.slice(0, 1)
           })
         ),

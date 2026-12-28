@@ -17,10 +17,8 @@ import { resolveDatabaseSslConfig } from './ssl'
  *
  * prepare: false：transaction pooler 不支持预编译语句复用，必须禁用。
  *
- * 池防护四项与 next/src/db/client.ts 完全对齐（平移时曾漏掉，见 docs/progress.md
- * 「stats 接口持续挂起根因」条目）：事务池模式（6543）下空闲连接被池端回收后，
- * 复用半开连接的查询永不返回且不发错误，stats 概览的 14 并发查询会把故障率放大到
- * 几乎必挂。postgres.js 这几个参数单位均为秒。
+ * 控制空闲回收、保活、连接寿命和连接建立时间，减少半开连接长期占用池的风险。
+ * postgres.js 的时间参数单位均为秒。概览查询另在只读事务内限制语句耗时。
  */
 const connectionString = process.env.DATABASE_URL
 

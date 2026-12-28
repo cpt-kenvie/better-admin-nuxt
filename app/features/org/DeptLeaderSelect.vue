@@ -5,6 +5,7 @@ import { computed, useTemplateRef } from 'vue'
 import { useInfiniteScroll } from '@vueuse/core'
 import { useInfiniteQuery } from '@tanstack/vue-query'
 
+import { localImageSrc } from '@/lib/local-image'
 import { fetchApiList } from '@/lib/api-client'
 
 /**
@@ -63,6 +64,7 @@ const items = computed<LeaderOption[]>(() => {
   const options = (usersQuery.data.value?.pages ?? []).flatMap(page =>
     page.data.map((user) => {
       const name = user.displayName || user.username
+      const src = localImageSrc(user.avatar)
 
       return {
         label: name,
@@ -70,7 +72,7 @@ const items = computed<LeaderOption[]>(() => {
         avatar: {
           alt: name,
           text: name.slice(0, 1),
-          ...(user.avatar ? { src: user.avatar } : {}),
+          ...(src ? { src } : {}),
           color: 'primary'
         }
       }

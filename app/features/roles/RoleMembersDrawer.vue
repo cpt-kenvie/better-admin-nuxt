@@ -2,6 +2,7 @@
 import type { DirectoryEntry, Role } from '@/lib/api-types'
 
 import { computed, ref, watch } from 'vue'
+import { localImageSrc } from '@/lib/local-image'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 
 import { fetchRoleUsers } from './role-api'
@@ -120,7 +121,7 @@ export default { name: 'RoleMembersDrawer' }
         >
           <UAvatar
             :alt="entry.displayName"
-            :src="entry.avatar ?? undefined"
+            :src="localImageSrc(entry.avatar)"
             :text="entry.displayName.slice(0, 1)"
             class="shrink-0"
             size="sm"

@@ -32,6 +32,7 @@ import { dictItemsQueryKey, fetchDictItems } from '@/features/dicts/dict-api'
 import { useColumnSettingKey } from '@/composables/use-column-setting-key'
 import { useMenuPermissions } from '@/composables/use-permissions'
 import { useListQuery } from '@/composables/use-list-query'
+import { localImageSrc } from '@/lib/local-image'
 import { createListStore } from '@/lib/list-store'
 import { formatDateTime } from '@/lib/format-date'
 import { useAuthStore } from '@/stores/auth-store'
@@ -373,7 +374,7 @@ const columns = computed<AppColumnDef<Notice>[]>(() => [
           h(resolveComponent('UAvatar'), {
             key: reader.id,
             alt: reader.name,
-            src: reader.avatar ?? undefined,
+            src: localImageSrc(reader.avatar),
             text: reader.name.slice(0, 1)
           })
         ),

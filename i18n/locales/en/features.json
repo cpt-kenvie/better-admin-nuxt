@@ -133,6 +133,7 @@
   "features.dashboard.chart.roles": "Role Distribution",
   "features.dashboard.chart.totalMembers": "Total Members",
   "features.dashboard.error.title": "Failed to load overview",
+  "features.dashboard.error.timeout": "The statistics request timed out. Please try again.",
   "features.dashboard.greeting.afternoon": "Good afternoon, {{name}}",
   "features.dashboard.greeting.dawn": "Still up, {{name}}?",
   "features.dashboard.greeting.evening": "Good evening, {{name}}",

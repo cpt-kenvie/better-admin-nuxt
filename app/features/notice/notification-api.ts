@@ -19,7 +19,7 @@ export function fetchNotifications(
 
 /** GET /notifications/unread-count — 未读数（红点轮询） */
 export function fetchUnreadCount() {
-  return fetchApi<{ count: number }>('/notifications/unread-count')
+  return fetchApi<{ count: number }>('/notifications/unread-count', { showProgress: false })
 }
 
 /** POST /notifications/read-all — 全部已读 */

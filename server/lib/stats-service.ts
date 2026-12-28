@@ -29,6 +29,9 @@ const TREND_SERIES_DAYS = 30
 
 const UTC8_OFFSET_MS = 8 * 60 * 60 * 1000
 
+/** 统计只需要查询能力，所有子查询都使用同一笔只读事务。 */
+type StatsReader = Pick<typeof db, 'select'>
+
 /** 任意 UTC 时刻 → UTC+8 日界下的 YYYY-MM-DD */
 function toShanghaiDate(ms: number): string {
   return new Date(ms + UTC8_OFFSET_MS).toISOString().slice(0, 10)
@@ -51,12 +54,12 @@ function seriesSince(dates: string[]): string {
 }
 
 /** 30 日内登录 / 操作日志按 type + 日期一次聚合，供 KPI 与趋势共用。 */
-async function countDailyByTypes(since: string): Promise<{
+async function countDailyByTypes(reader: StatsReader, since: string): Promise<{
   login: Map<string, number>
   operation: Map<string, number>
 }> {
   const dateExpr = sql<string>`to_char((${logs.createdAt} at time zone ${sql.raw(`'${STATS_TIMEZONE}'`)})::date, 'YYYY-MM-DD')`
-  const rows = await db
+  const rows = await reader
     .select({ type: logs.type, date: dateExpr, n: count() })
     .from(logs)
     .where(
@@ -89,6 +92,15 @@ function fillSeries(
  * GET /stats/overview — Dashboard 概览（一次返回全量区块数据，无取数参数）。
  */
 export async function fetchStatsOverview() {
+  // 刷新时还有菜单、身份和通知请求。聚合查询共用一个连接，避免同时占满连接池。
+  return db.transaction(async (tx) => {
+    // 只限制本次统计中的慢查询，不改变池中其他业务请求的超时。
+    await tx.execute(sql`SET LOCAL statement_timeout = '8s'`)
+    return readOverview(tx)
+  }, { accessMode: 'read only', isolationLevel: 'repeatable read' })
+}
+
+async function readOverview(reader: StatsReader) {
   const nowMs = Date.now()
   const kpiDates = lastNDates(KPI_SERIES_DAYS, nowMs)
   const trendDates = lastNDates(TREND_SERIES_DAYS, nowMs)
@@ -110,19 +122,19 @@ export async function fetchStatsOverview() {
     latestNotices,
     recentLogs
   ] = await Promise.all([
-    db
+    reader
       .select({ n: count() })
       .from(users)
       .where(isNull(users.deletedAt)),
-    db
+    reader
       .select({ n: count() })
       .from(users)
       .where(and(isNull(users.deletedAt), gte(users.createdAt, todayStartIso))),
-    db.select({ n: count() }).from(logs).where(eq(logs.type, 'operation')),
-    db.select({ n: count() }).from(depts).where(isNull(depts.deletedAt)),
-    db.select({ n: count() }).from(posts).where(isNull(posts.deletedAt)),
-    countDailyByTypes(trendSince),
-    db
+    reader.select({ n: count() }).from(logs).where(eq(logs.type, 'operation')),
+    reader.select({ n: count() }).from(depts).where(isNull(depts.deletedAt)),
+    reader.select({ n: count() }).from(posts).where(isNull(posts.deletedAt)),
+    countDailyByTypes(reader, trendSince),
+    reader
       .select({
         roleCode: roles.code,
         roleName: roles.name,
@@ -132,7 +144,7 @@ export async function fetchStatsOverview() {
       .leftJoin(userRoles, eq(userRoles.roleId, roles.id))
       .groupBy(roles.code, roles.name, roles.sort)
       .orderBy(roles.sort),
-    db
+    reader
       .select({
         id: notices.id,
         title: notices.title,
@@ -151,7 +163,7 @@ export async function fetchStatsOverview() {
       )
       .orderBy(desc(notices.publishTime))
       .limit(5),
-    db
+    reader
       .select({
         id: logs.id,
         action: logs.action,
@@ -173,7 +185,7 @@ export async function fetchStatsOverview() {
 
   // usersDailyNew 按 users.created_at 聚合（与日志不同源，单独查询）
   const usersDateExpr = sql<string>`to_char((${users.createdAt} at time zone ${sql.raw(`'${STATS_TIMEZONE}'`)})::date, 'YYYY-MM-DD')`
-  const usersDailyRows = await db
+  const usersDailyRows = await reader
     .select({ date: usersDateExpr, n: count() })
     .from(users)
     .where(

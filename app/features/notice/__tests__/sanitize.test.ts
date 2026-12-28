@@ -11,6 +11,18 @@ function parseHtml(html: string): DocumentFragment {
 }
 
 describe('sanitizeNoticeHtml', () => {
+  it('只保留站内图片，外链图片回退为替代文字，禁用候选图片和自动加载的媒体', () => {
+    const fragment = parseHtml(
+      '<img src="/logo.svg" srcset="https://images.example.com/x 2x">'
+      + '<img src="//images.example.com/photo" alt="活动照片">'
+      + '<video poster="https://images.example.com/bg"><source src="/clip"></video>'
+    )
+    expect(fragment.querySelectorAll('img')).toHaveLength(1)
+    expect(fragment.querySelector('img')?.getAttribute('src')).toBe('/logo.svg')
+    expect(fragment.querySelector('[srcset], video, source')).toBeNull()
+    expect(fragment.textContent).toBe('活动照片')
+  })
+
   it('保留常规富文本标签与安全属性', () => {
     const fragment = parseHtml(
       '<p class="intro">Hello <strong>world</strong><em>!</em></p>'
