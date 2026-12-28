@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
 
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
+import { localImageSrc } from '@/lib/local-image'
 import { buildProfileLinks, openExternalLink } from '@/lib/profile-links'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -63,8 +64,9 @@ const items = computed<DropdownMenuItem[][]>(() => [
       type: 'label',
       label: displayName.value,
       avatar: {
-        src: auth.user?.avatar ?? undefined,
+        src: localImageSrc(auth.user?.avatar),
         alt: displayName.value,
+        text: initials.value,
         loading: 'lazy'
       }
     }
@@ -137,7 +139,7 @@ const items = computed<DropdownMenuItem[][]>(() => [
           :name="collapsed ? undefined : displayName"
           :description="collapsed || displayName === email ? undefined : email"
           :avatar="{
-            src: auth.user?.avatar ?? undefined,
+            src: localImageSrc(auth.user?.avatar),
             alt: displayName,
             loading: 'lazy',
             text: initials

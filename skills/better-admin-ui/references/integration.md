@@ -26,6 +26,10 @@
 4. 预览使用 `icon.provider='none'` 并预打包已知图标；新增动态名称时要补 `icon.clientBundle.icons`。完整服务端版本通过同源 Nitro 图标接口提供动态集合。不要把未打包的菜单图标、日期箭头或下拉勾选寄希望于外部 CDN。
 5. 模板 `public/fonts` 两个分片分别包含 8,356 和 22,534 个字符映射。保留 CSS 的 `unicode-range`、顺序、`font-display: swap` 与 `font-weight: 100 900`。非根路径部署时核实资源 URL 和 MIME 类型。保留 [字体 OFL](../assets/nuxt-ui/public/fonts/OFL.txt)、[Better Admin MIT](../assets/nuxt-ui/LICENSE.Better-Admin) 与 [Nuxt UI Templates MIT](../assets/nuxt-ui/LICENSE)。
 
+## 本地资源和请求反馈
+
+静态预览通过 `nuxt.config.ts` 的内容安全策略约束脚本、样式、字体和图片来源。复用到已有系统时沿用其授权业务接口，保持界面资源本地化，不以开放公网通配符解决加载问题。图片使用 [来源检查](../assets/nuxt-ui/app/lib/local-image.ts)，无可用头像时显示姓名首字。前台请求接入 [进度条](../assets/nuxt-ui/app/lib/progress.ts) 时，在 `finally` 里配对释放计数，后台轮询单独处理。
+
 ## 空目录快速验证
 
 只有用户已同意使用 Nuxt 前端起点时，复制 `assets/nuxt-ui/` 的内容到新的业务目录。不要在安装目录内构建或改写技能资源。可以在副本中运行以下命令。

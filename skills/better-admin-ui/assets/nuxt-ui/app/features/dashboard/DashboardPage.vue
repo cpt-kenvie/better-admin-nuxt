@@ -219,7 +219,7 @@ const ready = computed(
           onClick: () => void refetch()
         }
       ]"
-      :description="error?.message"
+      :description="error?.name === 'TimeoutError' ? t('features.dashboard.error.timeout') : error?.message"
       icon="i-lucide-inbox"
       :title="t('features.dashboard.error.title')"
       variant="naked"

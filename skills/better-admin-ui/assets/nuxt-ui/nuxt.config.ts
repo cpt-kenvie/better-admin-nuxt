@@ -14,6 +14,25 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
+      // 静态站和单文件预览都没有响应头配置，直接限制页面只读取本地资源。
+      meta: [
+        {
+          'http-equiv': 'Content-Security-Policy',
+          'content': [
+            'default-src \'self\'',
+            'script-src \'self\' \'unsafe-inline\'',
+            'style-src \'self\' \'unsafe-inline\'',
+            'img-src \'self\' data: blob:',
+            'font-src \'self\' data:',
+            'media-src \'self\' blob:',
+            'worker-src \'self\' blob:',
+            'connect-src \'self\'',
+            'object-src \'none\'',
+            'base-uri \'self\''
+          ].join('; ')
+        },
+        { 'http-equiv': 'x-dns-prefetch-control', 'content': 'off' }
+      ],
       link: [{ rel: 'icon', href: 'data:,' }]
     }
   },

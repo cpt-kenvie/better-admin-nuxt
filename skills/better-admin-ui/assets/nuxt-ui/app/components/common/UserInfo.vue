@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { localImageSrc } from '@/lib/local-image'
 
 /**
  * 用户信息合并展示（头像 + 显示名 + 用户名/邮箱），列表与选择器共用。
@@ -38,7 +39,7 @@ const subText = computed(() => {
   <div class="flex min-w-0 items-center gap-2">
     <UAvatar
       :alt="name"
-      :src="user.avatar ?? undefined"
+      :src="localImageSrc(user.avatar)"
       :text="initials"
       size="sm"
     />

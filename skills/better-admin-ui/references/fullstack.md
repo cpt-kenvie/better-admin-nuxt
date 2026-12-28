@@ -1,6 +1,6 @@
 # 路径一 · 使用独立 Nuxt 全栈基础版
 
-**公开仓库** [cpt-kenvie/better-admin-nuxt](https://github.com/cpt-kenvie/better-admin-nuxt)。默认取 main，并记录实际提交。技能 2.0.3 的验证基线是 [2d57947](https://github.com/cpt-kenvie/better-admin-nuxt/commit/2d57947fd82493234cbf615d284ecc7dc9c1d553)。上游为 Better Admin v1.3.0 的 `apps/nuxt`。如当前仓库已是该基础版或其派生应用，先核对版本与已有改动，不重复克隆。
+**公开仓库** [cpt-kenvie/better-admin-nuxt](https://github.com/cpt-kenvie/better-admin-nuxt)。默认取 main，并记录实际提交。技能 2.0.4 的验证基线是 [de78292](https://github.com/cpt-kenvie/better-admin-nuxt/commit/de78292a5dccd8c0f292141d0e5957ca36ad9032)。上游为 Better Admin v1.3.0 的 `apps/nuxt`。如当前仓库已是该基础版或其派生应用，先核对版本与已有改动，不重复克隆。
 
 ## 启动前
 
@@ -26,6 +26,8 @@ pnpm install --frozen-lockfile
 5. `pnpm dev` 默认运行在本机 3001 端口。测试新实例时使用空闲端口。使用 `pnpm check-locales`、`pnpm check:api-types`、`pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm build` 进行适用验证。接口校验会重新生成类型，有工作区改动时先保护用户修改。生产服务从 `.output/server/index.mjs` 运行，需要 HTTPS 和服务端环境变量。
 
 ## 复用入口
+
+页面只自动加载同源或内嵌资源，保留 `nuxt.config.ts` 的资源策略与本地图标集合。服务端的 Supabase 头像存储保持独立。展示前通过 `app/lib/local-image.ts` 检查来源，外链头像只显示首字。概览查询共用一个只读事务，页面离开时取消查询，超时后允许手动重试。
 
 | 要做的事 | 仓库文件 |
 | --- | --- |

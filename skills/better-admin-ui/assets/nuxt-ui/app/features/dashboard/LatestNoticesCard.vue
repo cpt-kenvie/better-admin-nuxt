@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { StatsNoticeItem } from '@/lib/api-types'
 
+import { localImageSrc } from '@/lib/local-image'
 import { formatDateTime } from '@/lib/format-date'
 
 /**
@@ -70,7 +71,7 @@ const { t, locale } = useI18n()
               <UAvatar
                 :key="item.publisherAvatar ?? 'fallback'"
                 :alt="item.publisherName ?? undefined"
-                :src="item.publisherAvatar ?? undefined"
+                :src="localImageSrc(item.publisherAvatar)"
                 :text="(item.publisherName ?? '?').slice(0, 1)"
                 class="size-4 shrink-0"
               />
